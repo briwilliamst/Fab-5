@@ -11,5 +11,3 @@ You can play in "single player" mode (against the computer), or in "multiplayer"
 In multiplayer mode, the order of the players is random.
 
 To play, follow the instructions in the terminal
-
- 
