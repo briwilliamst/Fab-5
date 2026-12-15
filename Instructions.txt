@@ -9,5 +9,3 @@ If you land on the "random portal" (portal with a "?" sign in the center), you a
 
 You can play in "single player" mode (against the computer), or in "multiplayer" mode (up to 4 players).
 In multiplayer mode, the order of the players is random.
-
-To play, follow the instructions in the terminal
