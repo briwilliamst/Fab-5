@@ -4,12 +4,11 @@ import random
 import sys
 import tkinter as tk
 import tkinter.font as tkfont
+import tkinter.simpledialog as simpledialog
 
-# =====================================================
-# CHANGES TO RUN IT OUTSIDE THE CODE IN PLACE INTERFACE
-# =====================================================
 
 def pause(seconds):
+    """Replacement for time.sleep(): waits without freezing the window."""
     end = time.time() + seconds
     while True:
         remaining = end - time.time()
@@ -20,6 +19,7 @@ def pause(seconds):
 
 
 class Canvas:
+    """Small version of the Code in Place Canvas built on tkinter."""
 
     _active = None
 
@@ -45,7 +45,7 @@ class Canvas:
         Canvas._active = self
         self._refresh(full=True)
 
-    #for internal use
+    # ---------- internal helpers ----------
     def _on_close(self):
         self._closed = True
         try:
@@ -72,7 +72,7 @@ class Canvas:
     def _color(c, default=""):
         return default if c is None else c
 
-    #draw
+    # ---------- drawing ----------
     def create_rectangle(self, x1, y1, x2, y2, color="black", outline=None):
         obj = self.canvas.create_rectangle(
             x1, y1, x2, y2,
@@ -93,7 +93,7 @@ class Canvas:
         anchor = anchors.get(str(anchor).lower(), str(anchor).lower())
         key = (font, int(font_size))
         if key not in self._fonts:
-            # tamaño negativo = píxeles (igual que en Code in Place)
+            # negative size = pixels (same as in Code in Place)
             self._fonts[key] = tkfont.Font(family=font, size=-int(font_size))
         obj = self.canvas.create_text(
             x, y, text=str(text), font=self._fonts[key],
@@ -105,7 +105,7 @@ class Canvas:
         self.canvas.delete("all")
         self._refresh()
 
-    #movement/position
+    # ---------- movement / position ----------
     def move(self, obj, dx, dy):
         self.canvas.move(obj, dx, dy)
         self._refresh()
@@ -121,19 +121,65 @@ class Canvas:
     def get_top_y(self, obj):
         return self.canvas.coords(obj)[1]
 
-    #mouse
+    # ---------- mouse ----------
     def get_new_mouse_clicks(self):
-        """Devuelve la lista de clicks nuevos [(x, y), ...] y la vacía."""
+        """Return the list of new clicks [(x, y), ...] and clear it."""
         self._refresh(full=True)
         if not self._clicks:
-            time.sleep(0.005)   # evita usar el 100% de CPU en los bucles de espera
+            time.sleep(0.005)   # avoid using 100% CPU in the waiting loops
             return []
         clicks, self._clicks = self._clicks, []
         return clicks
 
+    # ---------- dialog windows (replace input() in the terminal) ----------
+    def ask_text(self, prompt, title="FAB 5"):
+        """Ask for a text. Closing or cancelling the dialog ends the program."""
+        self._refresh(full=True)
+        answer = simpledialog.askstring(title, prompt, parent=self.root)
+        if answer is None:
+            self._on_close()
+            sys.exit(0)
+        return answer.strip()
+
+    def ask_choice(self, prompt, options, title="FAB 5"):
+        """Show a dialog with one button per option and return the chosen index.
+        Closing the dialog ends the program."""
+        self._refresh(full=True)
+        result = {"index": None}
+        win = tk.Toplevel(self.root)
+        win.title(title)
+        win.transient(self.root)
+        win.resizable(False, False)
+
+        tk.Label(win, text=prompt, font=("Arial", 13), padx=24, pady=16).pack()
+        buttons = tk.Frame(win, padx=16, pady=14)
+        buttons.pack()
+
+        def choose(i):
+            result["index"] = i
+            win.destroy()
+
+        for i, option in enumerate(options):
+            tk.Button(buttons, text=option, font=("Arial", 12), width=14,
+                      command=lambda i=i: choose(i)).pack(side="left", padx=6)
+
+        # center the dialog over the game window
+        win.update_idletasks()
+        x = self.root.winfo_rootx() + (self.root.winfo_width() - win.winfo_width()) // 2
+        y = self.root.winfo_rooty() + (self.root.winfo_height() - win.winfo_height()) // 2
+        win.geometry(f"+{max(x, 0)}+{max(y, 0)}")
+        win.grab_set()
+        win.focus_set()
+        self.root.wait_window(win)
+
+        if result["index"] is None:
+            self._on_close()
+            sys.exit(0)
+        return result["index"]
+
 
 # =============================================================================
-# ORIGINAL CODE
+#  FROM HERE ON: THE GAME (original logic)
 # =============================================================================
     
 CANVAS_WIDTH = 1200
@@ -869,7 +915,6 @@ def instructions(canvas):
 
     canvas.clear()
     canvas.create_rectangle(0,0,CANVAS_WIDTH,CANVAS_HEIGHT,"black")
-    #print("\n" * 100)   #print lines in blank to clean the terminal
     
     "show instructions"
     font_size=18
@@ -896,8 +941,8 @@ def instructions(canvas):
     text.append('or in "multiplayer" mode (up to 4 players).')
     text.append('In multiplayer mode, the order of the players is random.')
     text.append('')
-    text.append("When you're ready to play, follow the instructions in the terminal")
-    text.append(' (below these graphics).')
+    text.append("When you're ready to play,")
+    text.append('click anywhere on the screen.')
  
     canvas.create_text(CANVAS_WIDTH/2,y1-font_size_title-10,text=title,font='Impact',font_size=font_size_title,color='red',anchor='c') 
     for i in range(len(text)):
@@ -912,46 +957,49 @@ def instructions(canvas):
     size_logo = 30        
     draw_logo(canvas,x_logo,y_logo,size_logo)
 
-    "ask for user's input"
-    mode_string=input('Select game mode: 1 for single player (against computer) or 2 for multiplayer: ')
-    while mode_string != '1' and mode_string != '2':
-        mode_string=input('You must select 1 (single player, against computer) or 2 (multiplayer): ')
-    mode=int(mode_string)
+    "wait for a click, so the player can read the instructions"
+    canvas.get_new_mouse_clicks()            #discard old clicks
+    while canvas.get_new_mouse_clicks()==[]:
+        pass
+
+    "ask for user's input (dialog windows)"
+    mode = canvas.ask_choice('Select game mode:', ['Single player\n(vs. computer)', 'Multiplayer'], title='FAB 5') + 1
 
     if mode==1:                             #single player
-        name=input('Write your name: ')
-        while len(name)>9 or name=='None' or name=='PC':      #if name doesn't meet conditions
-            if name == 'PC':
-                name=input("'PC' is a reserved name. You have to choose another name: ")
-            if name == 'None':
-                name=input("'None' is a reserved name. You have to choose another name: ")
-            if len(name)>9:
-                name=input('The maximum number of characterers is 9. You have to choose another name: ')
+        name=ask_name(canvas,'Write your name:',['PC'])
         n=2
         players_names=[name,'PC']
-        
-    if mode==2:                           #multiplayer 
-        n_string=input('Select the number of players (2 to 4): ')
-        while n_string !='2' and n_string !='3' and n_string !='4':    #if num. of players doesn't meet conditions
-            n_string=input('You must select 2, 3 or 4: ')
-        n=int(n_string)
-        
+
+    if mode==2:                           #multiplayer
+        n = canvas.ask_choice('Select the number of players:', ['2', '3', '4'], title='FAB 5') + 2
+
         players_names=[]
         for i in range(n):
-            name=input(f'Write name of player {i+1}: ')
-            while len(name)>9 or name=='None' or name in players_names:   #if name doesn't meet conditions
-                if name in players_names:
-                    name=input(f"{name} has already chosen. You have to choose another name: " )
-                if name == 'None':
-                    name=input("'None' is a reserved name. You have to choose another name: ")
-                if len(name)>9:
-                    name=input('The maximum number of characterers is 9. You have to choose another name: ')
+            name=ask_name(canvas,f'Write name of player {i+1}:',players_names)
             players_names.append(name)
 
-    print('')
-    print('')
     canvas.clear()
     return mode,n,players_names   
+
+
+def ask_name(canvas,prompt,taken_names):
+    "ask for a player's name until it meets the conditions"
+    message=prompt
+    while True:
+        name=canvas.ask_text(message,title='FAB 5')
+        if name=='':
+            message='The name cannot be empty. You have to choose a name:'
+        elif name=='None':
+            message="'None' is a reserved name. You have to choose another name:"
+        elif name in taken_names:
+            if name=='PC':
+                message="'PC' is a reserved name. You have to choose another name:"
+            else:
+                message=f'{name} has already chosen. You have to choose another name:'
+        elif len(name)>9:
+            message='The maximum number of characters is 9. You have to choose another name:'
+        else:
+            return name
 
 
 def draw_logo(canvas,x1,y1,size):
