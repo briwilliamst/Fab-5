@@ -26,3 +26,6 @@ Play against the computer or with up to 4 players on the same machine.
 - **Single player:** you vs. the computer.
 - **Multiplayer:** 2 to 4 players. 
 
+## Credits
+
+This game was created as a final project for Stanford's Code in Place course.
