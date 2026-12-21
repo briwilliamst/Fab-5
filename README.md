@@ -6,6 +6,12 @@ Play against the computer or with up to 4 players on the same machine.
 
 ![FAB 5 screenshot](screenshot.png)
 
+## Download
+
+**Windows (no Python needed):** go to the [latest release](../../releases/latest), download `fab5-windows.zip`, unzip it and double-click `fab5.exe`. Windows may show a "Windows protected your PC" warning because the app is not signed: click **More info → Run anyway**.
+ 
+ **With Python:** you can also run the game from the source code. Download `fab5.py` and run `python fab5.py`.
+
 ## How to play
 
 - On your turn you can roll the die as many times as you want. Your move is the sum of the numbers you rolled.
@@ -18,27 +24,5 @@ Play against the computer or with up to 4 players on the same machine.
 ## Game modes
 
 - **Single player:** you vs. the computer.
-- **Multiplayer:** 2 to 4 players. The turn order is random.
+- **Multiplayer:** 2 to 4 players. 
 
-## Requirements
-
-- Python 3.8 or higher
-- tkinter (included with Python on Windows and macOS)
-
-On Linux, if tkinter is missing:
-
-```bash
-sudo apt install python3-tk
-```
-
-## Run it
-
-```bash
-python fab5.py
-```
-
-The game window opens and the setup questions (game mode and player names) are answered in the terminal.
-
-## Credits
-
-This game started as a final project for Stanford's Code in Place, where it used the course's `Canvas` graphics module. This version includes its own small `Canvas` class built on tkinter, so it runs anywhere Python does. The game logic is unchanged.
