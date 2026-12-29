@@ -8,7 +8,7 @@ Play against the computer or with up to 4 players on the same machine.
 
 ## Download
 
-**Windows (no Python needed):** go to the [latest release](../../releases/latest), download `fab5-windows.zip`, unzip it and double-click `fab5.exe`. Windows may show a "Windows protected your PC" warning because the app is not signed: click *More info → Run anyway*.
+**Windows (no Python needed):** [Click here](../../releases/latest), download `fab5-windows.zip`, unzip it and double-click `fab5.exe`. Windows may show a "Windows protected your PC" warning because the app is not signed: click *More info → Run anyway*.
  
  **With Python:** you can also run the game from the source code. Download `fab5.py` and run `python fab5.py`.
 
